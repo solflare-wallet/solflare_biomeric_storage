@@ -1,3 +1,15 @@
+## 5.0.1+solflare.4
+
+* Android: a write replaces the storage file in one step. The encrypted bytes go to
+  `<name>.v2.txt.pending` in the same folder, reach the disk, and then take the name of the storage
+  file by a rename. Before this change, a write emptied the file and then wrote the new bytes, with
+  no sync. A process kill or a forced restart in between left a file that no longer decrypts. On a
+  Redmi 14C (f2fs) every forced restart damaged the files written in the last 18 seconds before it.
+  With this change no file was damaged in 10 forced restarts. A write that had not reached the disk
+  leaves the previous content.
+* Android: `delete` also removes a `.pending` file that a write cut short left behind.
+* Android: a failed write still throws, and the storage file keeps its previous content.
+
 ## 5.0.1+solflare.3
 
 * iOS: add Swift Package Manager support. Sources now live in
