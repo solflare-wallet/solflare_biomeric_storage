@@ -96,7 +96,7 @@ class BiometricStorageFile(
         val useCipher = cipher ?: cipherForEncrypt()
         try {
             val encrypted = cryptographyManager.encryptData(content, useCipher)
-            fileV2.writeBytes(encrypted.encryptedPayload)
+            writeAtomically(fileV2, encrypted.encryptedPayload)
             logger.debug { "Successfully written ${encrypted.encryptedPayload.size} bytes." }
 
             return
@@ -130,6 +130,7 @@ class BiometricStorageFile(
     @Synchronized
     fun deleteFile(): Boolean {
         cryptographyManager.deleteKey(masterKeyName)
+        pendingFileOf(fileV2).delete()
         return fileV2.delete()
     }
 
